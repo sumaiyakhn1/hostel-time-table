@@ -33,7 +33,8 @@ const API_BASE_URL =
     : "https://timetableadjustmentod-2.onrender.com");
 
 const AUTO_SAVE_DELAY = 2000;
-const BREAK_AFTER_IDX = 5;
+const PERIOD_COUNT = 10; // Zero Period (0) + Periods 1..8 + Diary Period (9)
+const BREAK_AFTER_IDX = 5; // Lunch Break after 5th Period (index 5)
 const DAYS = [
   "Monday",
   "Tuesday",
@@ -42,26 +43,27 @@ const DAYS = [
   "Friday",
   "Saturday",
 ];
-const DEFAULT_TIMINGS = {
+const DEFAULT_TIMINGS: TimingData = {
   periods: [
-    { label: "Period 1", start: "08:40", end: "09:20" },
-    { label: "Period 2", start: "09:20", end: "10:00" },
-    { label: "Period 3", start: "10:00", end: "10:40" },
-    { label: "Period 4", start: "10:50", end: "11:30" },
-    { label: "Period 5", start: "11:30", end: "12:05" },
-    { label: "Period 6", start: "12:05", end: "12:45" },
-    { label: "Period 7", start: "13:05", end: "13:40" },
-    { label: "Period 8", start: "13:40", end: "14:15" },
-    { label: "Period 9", start: "14:15", end: "14:25" },
+    { label: "Zero Period", start: "08:40", end: "09:10" },
+    { label: "Period 1", start: "09:10", end: "09:45" },
+    { label: "Period 2", start: "09:45", end: "10:25" },
+    { label: "Period 3", start: "10:25", end: "11:05" },
+    { label: "Period 4", start: "11:15", end: "11:55" },
+    { label: "Period 5", start: "11:55", end: "12:35" },
+    { label: "Period 6", start: "01:10", end: "01:45" },
+    { label: "Period 7", start: "01:45", end: "02:20" },
+    { label: "Period 8", start: "02:20", end: "02:55" },
+    { label: "Diary Period", start: "02:55", end: "03:00" },
   ],
-  majorBreak: { start: "12:45", end: "13:05" },
+  majorBreak: { start: "12:35", end: "01:10" },
 };
 
 // ── localStorage KEYS ─────────────────────────────────────────────────────────
 const LS_SCHOOL_KEY = "tas_school_info_v3";
 const LS_LOGO_KEY = "tas_school_logo";
 const LS_SHEET_URL_KEY = "tas_sheet_url";
-const LS_TIMINGS_KEY = "tas_timings_data";
+const LS_TIMINGS_KEY = "tas_timings_data_v2";
 
 const DEFAULT_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/1jsvywGYMQ_dYZb1cpFGsREMA575hbzkDoa2F0R9VkFw/edit?usp=sharing";
@@ -112,9 +114,33 @@ interface TimingData {
 function loadTimings(): TimingData {
   try {
     const saved = localStorage.getItem(LS_TIMINGS_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (
+        parsed &&
+        Array.isArray(parsed.periods) &&
+        parsed.periods.length === PERIOD_COUNT &&
+        parsed.majorBreak
+      ) {
+        return parsed;
+      }
+    }
   } catch { }
   return DEFAULT_TIMINGS;
+}
+
+function normalizeColumns(cols: Column[]): Column[] {
+  return cols.map((col) => ({
+    ...col,
+    classValues: Array.from(
+      { length: PERIOD_COUNT },
+      (_, i) => col.classValues?.[i] ?? "",
+    ),
+    substituteTeacher: Array.from(
+      { length: PERIOD_COUNT },
+      (_, i) => col.substituteTeacher?.[i] ?? "",
+    ),
+  }));
 }
 
 // ── localStorage HELPERS ──────────────────────────────────────────────────────
@@ -233,7 +259,8 @@ function extractTeachers(rows: string[][]): Teacher[] {
         if (isDay(dc)) {
           const dk = dc.charAt(0).toUpperCase() + dc.slice(1).toLowerCase();
           const periods: string[] = [];
-          for (let p = 1; p <= 9; p++) periods.push((r[p] ?? "").trim());
+          for (let p = 1; p <= PERIOD_COUNT; p++)
+            periods.push((r[p] ?? "").trim());
           schedule[dk] = periods;
           daysFound++;
         } else if (isTeacherName(dc) || isTeacherName((r[1] ?? "").trim()))
@@ -256,7 +283,9 @@ function extractTeachers(rows: string[][]): Teacher[] {
 
 function isPeriodFree(teacher: Teacher, day: string, idx: number) {
   const v = (teacher.schedule[day]?.[idx] ?? "").trim();
-  return v === "" || v.toLowerCase() === "free" || v === "—" || v === "-";
+  return (
+    v === "" || v.toLowerCase() === "free" || v === "—" || /^-+$/.test(v)
+  );
 }
 
 function countAssignedClassesForDay(teacher: Teacher, day: string): number {
@@ -541,7 +570,7 @@ function buildPrintHTML(
       ${columns.map(() => `<td><span class="sign-space"></span></td>`).join("")}
     </tr>`;
     if (pIdx === BREAK_AFTER_IDX) {
-      tbodyHTML += `<tr class="break-row"><td colspan="${3 + totalCols}">━━━ MAJOR BREAK (${majorBreak.start} – ${majorBreak.end}) ━━━</td></tr>`;
+      tbodyHTML += `<tr class="break-row"><td colspan="${3 + totalCols}">━━━ LUNCH BREAK (${majorBreak.start} – ${majorBreak.end}) ━━━</td></tr>`;
     }
   });
 
@@ -598,8 +627,8 @@ export default function App() {
     {
       id: 1,
       selectedTeacher: "",
-      substituteTeacher: Array(9).fill(""),
-      classValues: Array(9).fill(""),
+      substituteTeacher: Array(PERIOD_COUNT).fill(""),
+      classValues: Array(PERIOD_COUNT).fill(""),
     },
   ]);
 
@@ -646,9 +675,10 @@ export default function App() {
           (r: AdjustmentRecord) => r.date === date,
         );
         if (todayRecord) {
+          const normalizedDbCols = normalizeColumns(todayRecord.columns);
           if (!isSavingRef.current) {
             setColumns((prevCols) => {
-              const dbColsStr = JSON.stringify(todayRecord.columns);
+              const dbColsStr = JSON.stringify(normalizedDbCols);
               const prevColsStr = JSON.stringify(prevCols);
               if (dbColsStr !== prevColsStr) {
                 isAutoSyncRef.current = true;
@@ -660,7 +690,9 @@ export default function App() {
               setSelectedDay(todayRecord.day);
             }
           }
-          lastSyncedColumnsRef.current = JSON.parse(JSON.stringify(todayRecord.columns));
+          lastSyncedColumnsRef.current = JSON.parse(
+            JSON.stringify(normalizedDbCols),
+          );
         } else {
           // If no record exists for today in DB, initialize the ref to the default empty state
           // so it matches the initial empty state of the app
@@ -669,8 +701,8 @@ export default function App() {
               {
                 id: 1,
                 selectedTeacher: "",
-                substituteTeacher: Array(9).fill(""),
-                classValues: Array(9).fill(""),
+                substituteTeacher: Array(PERIOD_COUNT).fill(""),
+                classValues: Array(PERIOD_COUNT).fill(""),
               },
             ];
           }
@@ -877,8 +909,8 @@ export default function App() {
       {
         id: 1,
         selectedTeacher: "",
-        substituteTeacher: Array(9).fill(""),
-        classValues: Array(9).fill(""),
+        substituteTeacher: Array(PERIOD_COUNT).fill(""),
+        classValues: Array(PERIOD_COUNT).fill(""),
       },
     ]);
     setDate(
@@ -922,10 +954,13 @@ export default function App() {
       )
     )
       return;
+    const loadedCols = normalizeColumns(
+      JSON.parse(JSON.stringify(record.columns)),
+    );
     setDate(record.date);
     setSelectedDay(record.day);
-    setColumns(JSON.parse(JSON.stringify(record.columns)));
-    lastSyncedColumnsRef.current = JSON.parse(JSON.stringify(record.columns));
+    setColumns(loadedCols);
+    lastSyncedColumnsRef.current = JSON.parse(JSON.stringify(loadedCols));
     setCurrentPage("home");
     alert("✅ Record loaded successfully!");
   };
@@ -959,10 +994,10 @@ export default function App() {
         return {
           ...col,
           selectedTeacher: name,
-          classValues: Array(9)
+          classValues: Array(PERIOD_COUNT)
             .fill("")
             .map((_, i) => ds[i] ?? ""),
-          substituteTeacher: Array(9).fill(""),
+          substituteTeacher: Array(PERIOD_COUNT).fill(""),
         };
       }),
     );
@@ -972,14 +1007,15 @@ export default function App() {
     setColumns((prev) =>
       prev.map((col) => {
         const t = teachers.find((t) => t.name === col.selectedTeacher);
-        if (!t) return { ...col, substituteTeacher: Array(9).fill("") };
+        if (!t)
+          return { ...col, substituteTeacher: Array(PERIOD_COUNT).fill("") };
         const ds = t.schedule[day] ?? [];
         return {
           ...col,
-          classValues: Array(9)
+          classValues: Array(PERIOD_COUNT)
             .fill("")
             .map((_, i) => ds[i] ?? ""),
-          substituteTeacher: Array(9).fill(""),
+          substituteTeacher: Array(PERIOD_COUNT).fill(""),
         };
       }),
     );
@@ -1012,8 +1048,8 @@ export default function App() {
       {
         id: nextId,
         selectedTeacher: "",
-        substituteTeacher: Array(9).fill(""),
-        classValues: Array(9).fill(""),
+        substituteTeacher: Array(PERIOD_COUNT).fill(""),
+        classValues: Array(PERIOD_COUNT).fill(""),
       },
     ]);
   };
@@ -1589,9 +1625,9 @@ export default function App() {
               </p>
 
               <div className="flex flex-col gap-3">
-                {timings.periods.slice(0, 6).map((p, idx) => (
+                {timings.periods.slice(0, BREAK_AFTER_IDX + 1).map((p, idx) => (
                   <div key={idx} className="flex items-center gap-4">
-                    <span className="w-24 font-bold text-slate-800">
+                    <span className="w-28 font-bold text-slate-800">
                       {p.label}
                     </span>
                     <input
@@ -1619,8 +1655,8 @@ export default function App() {
                 ))}
 
                 <div className="bg-red-50 border border-red-200 border-dashed rounded flex items-center gap-4 p-3 my-1">
-                  <span className="w-24 font-bold text-red-700">
-                    Major Break
+                  <span className="w-28 font-bold text-red-700">
+                    Lunch Break
                   </span>
                   <input
                     type="text"
@@ -1653,11 +1689,11 @@ export default function App() {
                   />
                 </div>
 
-                {timings.periods.slice(6).map((p, i) => {
-                  const idx = i + 6;
+                {timings.periods.slice(BREAK_AFTER_IDX + 1).map((p, i) => {
+                  const idx = i + BREAK_AFTER_IDX + 1;
                   return (
                     <div key={idx} className="flex items-center gap-4">
-                      <span className="w-24 font-bold text-slate-800">
+                      <span className="w-28 font-bold text-slate-800">
                         {p.label}
                       </span>
                       <input
@@ -2320,7 +2356,7 @@ export default function App() {
                                       fontSize: "13px",
                                     }}
                                   >
-                                    ━━━ MAJOR BREAK ({timings.majorBreak.start}{" "}
+                                    ━━━ LUNCH BREAK ({timings.majorBreak.start}{" "}
                                     – {timings.majorBreak.end}) ━━━
                                   </td>
                                 </tr>
