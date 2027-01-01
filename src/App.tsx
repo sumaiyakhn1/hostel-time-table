@@ -1296,7 +1296,7 @@ export default function App() {
             
             table { width: 100% !important; border-collapse: collapse !important; border: 1px solid #cbd5e1 !important; margin-top: 10px; table-layout: auto !important; }
             th, td { border: 1px solid #cbd5e1 !important; padding: 12px 8px !important; text-align: left; vertical-align: middle; }
-            th { background-color: #f1f5f9 !important; font-weight: bold; }
+            th { background-color: #f1f5f9 !important; color: #000 !important; font-weight: bold; }
             
             .bg-yellow-50 { background-color: #fefce8 !important; }
             .bg-slate-50 { background-color: #f8fafc !important; }
