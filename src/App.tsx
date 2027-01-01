@@ -1466,6 +1466,7 @@ export default function App() {
 
             <div className="flex flex-col gap-2 mt-2">
               <div className="flex gap-2 justify-end flex-wrap">
+                {/* Hidden on request; the sheet can still be changed from the load-error screen
                 <button
                   onClick={() => {
                     setSheetUrlDraft(sheetUrl);
@@ -1475,7 +1476,7 @@ export default function App() {
                   className="bg-green-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-green-600 transition"
                 >
                   📊 Edit Google Sheet
-                </button>
+                </button> */}
                 <button
                   onClick={() => {
                     setShowTimeEdit(!showTimeEdit);
