@@ -1384,16 +1384,6 @@ export default function App() {
                   <span style={{ fontSize: "32px" }}>🏫</span>
                 )}
               </div>
-              {schoolInfo.logoUrl && (
-                <button
-                  onClick={handleRemoveLogo}
-                  title="Remove logo"
-                  className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition shadow"
-                  style={{ fontSize: "13px", lineHeight: "1" }}
-                >
-                  ✕
-                </button>
-              )}
             </div>
             <input
               ref={logoInputRef}
