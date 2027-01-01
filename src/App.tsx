@@ -1368,8 +1368,8 @@ export default function App() {
         <div className="max-w-screen-xl mx-auto px-6 py-2 flex items-center justify-between gap-x-4 gap-y-1 flex-wrap">
           <img
             src={okieDokieLogo}
-            alt="Okie Dokie - Campus Automation Partner"
-            className="h-11 w-auto brightness-0 invert"
+            alt="Okie Dokie - Campus Automation"
+            className="w-16 h-16 rounded-full bg-white"
           />
           <h1
             style={{ fontSize: "19px", fontWeight: 800 }}
