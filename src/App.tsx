@@ -1363,26 +1363,9 @@ export default function App() {
   // ══════════════════════════════════════════════════════════════════════════
   return (
     <div className="min-h-screen bg-slate-100" style={{ fontSize: "15px" }}>
-      {/* ── OKIE DOKIE BRAND BAR ── */}
-      <div className="bg-[#f96424] text-white">
-        <div className="max-w-screen-xl mx-auto px-6 py-2 flex items-center justify-between gap-x-4 gap-y-1 flex-wrap">
-          <img
-            src={okieDokieLogo}
-            alt="Okie Dokie - Campus Automation"
-            className="w-16 h-16 rounded-full bg-white"
-          />
-          <h1
-            style={{ fontSize: "19px", fontWeight: 800 }}
-            className="uppercase tracking-wide"
-          >
-            Teacher's Adjustment System
-          </h1>
-        </div>
-      </div>
-
       {/* ── SCHOOL HEADER ── */}
-      <div className="bg-white border-b-4 border-slate-800 shadow-md">
-        <div className="max-w-screen-xl mx-auto px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+      <div className="bg-white border-b-4 border-[#f96424] shadow-md">
+        <div className="max-w-screen-xl mx-auto px-6 py-4 flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
           {/* Logo + School Name */}
           <div className="flex items-center gap-4">
             <div className="relative flex-shrink-0">
@@ -1456,81 +1439,44 @@ export default function App() {
           </div>
 
           {/* Right side */}
-          <div className="text-right flex-shrink-0">
-            <div style={{ fontSize: "13px", color: "#64748b" }}>
-              Academic Year 2026-27
-            </div>
-            {/* ── Sync Status Badge ── */}
-            <div className="mt-1 flex justify-end">
-              {syncStatus === "connected" && (
-                <span className="inline-flex items-center gap-1.5 bg-green-50 border border-green-300 text-green-700 text-xs font-bold px-3 py-1 rounded-full">
-                  <span className="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
-                  🌐 Connected to Database
-                </span>
-              )}
-              {syncStatus === "syncing" && (
-                <span className="inline-flex items-center gap-1.5 bg-yellow-50 border border-yellow-300 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full">
-                  <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping inline-block"></span>
-                  ⏳ Saving...
-                </span>
-              )}
-              {syncStatus === "offline" && (
-                <span className="inline-flex items-center gap-1.5 bg-red-50 border border-red-300 text-red-700 text-xs font-bold px-3 py-1 rounded-full">
-                  <span className="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
-                  📴 Database Offline
-                </span>
-              )}
-              {syncStatus === "local" && (
-                <span className="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-300 text-slate-600 text-xs font-semibold px-3 py-1 rounded-full">
-                  <span className="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
-                  💾 Unsaved Changes
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2 mt-2">
-              <div className="flex gap-2 justify-end flex-wrap">
-                {/* Hidden on request; the sheet can still be changed from the load-error screen
-                <button
-                  onClick={() => {
-                    setSheetUrlDraft(sheetUrl);
-                    setShowSheetEdit(!showSheetEdit);
-                    setShowSchoolEdit(false);
-                  }}
-                  className="bg-green-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-green-600 transition"
-                >
-                  📊 Edit Google Sheet
-                </button> */}
-                <button
-                  onClick={() => {
-                    setShowTimeEdit(!showTimeEdit);
-                    setShowSheetEdit(false);
-                    setShowSchoolEdit(false);
-                  }}
-                  className="bg-red-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-600 transition"
-                >
-                  {showTimeEdit ? "✅ Close Edit" : "⏱️ Edit Period Times"}
-                </button>
-                {/* <button
-                  onClick={() => {
-                    setShowSchoolEdit(!showSchoolEdit);
-                    setShowSheetEdit(false);
-                  }}
-                  className="bg-slate-800 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-slate-600 transition"
-                >
-                  {showSchoolEdit ? "✅ Close Edit" : "✏️ Edit School Info"}
-                </button> */}
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <h1
+                style={{ fontSize: "18px", fontWeight: 800, color: "#1e293b" }}
+                className="uppercase tracking-wide"
+              >
+                Teacher's Adjustment System
+              </h1>
+              <div style={{ fontSize: "13px", color: "#64748b" }}>
+                Academic Year 2026-27
               </div>
-              <div className="flex gap-2 justify-end">
-                <button
-                  onClick={handleResetData}
-                  className="bg-orange-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-orange-700 transition"
-                  title="Clear only adjustment data"
-                >
-                  🔄 Reset Adjustments
-                </button>
+              {/* ── Sync Status Badge ── */}
+              <div className="mt-1 flex justify-end">
+                {syncStatus === "connected" && (
+                  <span className="inline-flex items-center gap-1.5 bg-green-50 border border-green-300 text-green-700 text-xs font-bold px-3 py-1 rounded-full">
+                    <span className="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
+                    🌐 Connected to Database
+                  </span>
+                )}
+                {syncStatus === "syncing" && (
+                  <span className="inline-flex items-center gap-1.5 bg-yellow-50 border border-yellow-300 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full">
+                    <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping inline-block"></span>
+                    ⏳ Saving...
+                  </span>
+                )}
+                {syncStatus === "offline" && (
+                  <span className="inline-flex items-center gap-1.5 bg-red-50 border border-red-300 text-red-700 text-xs font-bold px-3 py-1 rounded-full">
+                    <span className="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+                    📴 Database Offline
+                  </span>
+                )}
               </div>
             </div>
+            <img
+              src={okieDokieLogo}
+              alt="Okie Dokie - Campus Automation"
+              className="w-20 h-20 flex-shrink-0"
+            />
           </div>
         </div>
 
@@ -1786,7 +1732,7 @@ export default function App() {
 
         {/* Navigation Tabs */}
         <div className="max-w-screen-xl mx-auto px-6">
-          <div className="flex gap-1 border-b-2 border-slate-200">
+          <div className="flex flex-wrap items-center gap-1 border-b-2 border-slate-200">
             <button
               onClick={() => setCurrentPage("home")}
               className={`px-6 py-3 font-bold text-sm transition ${currentPage === "home" ? "bg-slate-800 text-white border-b-4 border-slate-800" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
@@ -1804,6 +1750,45 @@ export default function App() {
                 </span>
               )}
             </button>
+            <div className="flex flex-wrap gap-2 py-2 sm:ml-auto">
+              {/* Hidden on request; the sheet can still be changed from the load-error screen
+              <button
+                onClick={() => {
+                  setSheetUrlDraft(sheetUrl);
+                  setShowSheetEdit(!showSheetEdit);
+                  setShowSchoolEdit(false);
+                }}
+                className="bg-green-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-green-600 transition"
+              >
+                📊 Edit Google Sheet
+              </button> */}
+              <button
+                onClick={() => {
+                  setShowTimeEdit(!showTimeEdit);
+                  setShowSheetEdit(false);
+                  setShowSchoolEdit(false);
+                }}
+                className="bg-red-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-600 transition"
+              >
+                {showTimeEdit ? "✅ Close Edit" : "⏱️ Edit Period Times"}
+              </button>
+              {/* <button
+                onClick={() => {
+                  setShowSchoolEdit(!showSchoolEdit);
+                  setShowSheetEdit(false);
+                }}
+                className="bg-slate-800 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-slate-600 transition"
+              >
+                {showSchoolEdit ? "✅ Close Edit" : "✏️ Edit School Info"}
+              </button> */}
+              <button
+                onClick={handleResetData}
+                className="bg-orange-600 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-orange-700 transition"
+                title="Clear only adjustment data"
+              >
+                🔄 Reset Adjustments
+              </button>
+            </div>
           </div>
         </div>
       </div>
