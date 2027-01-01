@@ -511,16 +511,16 @@ function buildPrintHTML(
 
   const theadHTML = `
     <tr>
-      <th colspan="3" rowspan="2" style="width:18%;text-align:center;vertical-align:middle;font-size:11px;letter-spacing:0.5px;background:#e2e8f0!important;color:#1e293b!important;">Period / Time</th>
-      <th colspan="${totalCols}" style="text-align:center;font-size:14px;letter-spacing:2px;font-weight:900;background:#e2e8f0!important;color:#1e293b!important;border-bottom:2px solid #cbd5e1!important;">TEACHERS ON LEAVE</th>
+      <th colspan="3" rowspan="2" style="width:18%;text-align:center;vertical-align:middle;font-size:14px;letter-spacing:0.5px;background:#e2e8f0!important;color:#1e293b!important;">Period / Time</th>
+      <th colspan="${totalCols}" style="text-align:center;font-size:16px;letter-spacing:2px;font-weight:900;background:#e2e8f0!important;color:#1e293b!important;border-bottom:2px solid #cbd5e1!important;">TEACHERS ON LEAVE</th>
     </tr>
     <tr>
       ${columns
       .map(
         (col) => `
         <th style="width:${teacherW}%;background:#e2e8f0!important;color:#1e293b!important;padding:3px 2px!important;border:1px solid #94a3b8!important;">
-          <div style="font-size:12px;font-weight:800;color:#1e293b;line-height:1.1;">${col.selectedTeacher || "— Not Selected —"}</div>
-          <div style="font-size:9px;font-weight:400;color:#475569;margin-top:1px;">${selectedDay}</div>
+          <div style="font-size:15px;font-weight:800;color:#1e293b;line-height:1.1;">${col.selectedTeacher || "— Not Selected —"}</div>
+          <div style="font-size:11px;font-weight:400;color:#475569;margin-top:1px;">${selectedDay}</div>
         </th>`,
       )
       .join("")}
@@ -1077,14 +1077,13 @@ export default function App() {
       @page { size: A4 portrait; margin: 5mm 6mm; }
       html, body { background: white; font-family: Arial, sans-serif; }
 
-      /* Each .print-page fills exactly one A4 landscape sheet */
+      /* A4 portrait minus the 5mm top/bottom margins; vh would follow the popup height in the PDF download */
       .print-page {
         display: flex;
         flex-direction: column;
         width: 100%;
-        height: 100vh;
+        min-height: 286mm;
         page-break-after: always;
-        overflow: hidden;
       }
       .print-page:last-child { page-break-after: auto; }
 
@@ -1093,14 +1092,14 @@ export default function App() {
       .school-logo { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #1e293b; object-fit: cover; flex-shrink: 0; }
       .school-logo-placeholder { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #1e293b; display: flex; align-items: center; justify-content: center; font-size: 20px; background: #f1f5f9; flex-shrink: 0; }
       .school-info { text-align: center; }
-      .school-name-main { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.1; color: #1e293b; }
+      .school-name-main { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.1; color: #1e293b; }
       .school-name-main span { color: #dc2626; }
       .school-type { font-size: 12px; font-weight: 700; color: #1d4ed8; letter-spacing: 2px; }
-      .school-address { font-size: 11px; color: #64748b; line-height: 1.3; }
+      .school-address { font-size: 12px; color: #64748b; line-height: 1.3; }
 
       /* Title & Date */
-      .reg-title { text-align: center; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: #1e293b; margin: 2px 0 1px; text-transform: uppercase; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 2px 0; flex-shrink: 0; }
-      .date-bar { display: flex; justify-content: space-between; font-size: 12px; color: #334155; margin: 2px 0 3px; padding: 0 2px; flex-shrink: 0; }
+      .reg-title { text-align: center; font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #1e293b; margin: 2px 0 1px; text-transform: uppercase; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 2px 0; flex-shrink: 0; }
+      .date-bar { display: flex; justify-content: space-between; font-size: 15px; color: #334155; margin: 2px 0 3px; padding: 0 2px; flex-shrink: 0; }
 
       /* Table stretches to fill remaining height */
       table { width: auto; min-width: 65%; max-width: 100%; border-collapse: collapse; font-size: 12px; border: 1.5px solid #1e293b; table-layout: fixed; flex: 1 1 auto; min-height: 0; }
@@ -1110,20 +1109,20 @@ export default function App() {
       thead th { background: #e2e8f0 !important; color: #1e293b !important; padding: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
       .period-cell { background: #e2e8f0 !important; color: #1e293b !important; text-align: center; vertical-align: middle; padding: 1px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .p-label { font-size: 12px; font-weight: 800; color: #1e293b; display: block; }
-      .p-time { font-size: 9px; color: #475569; display: block; line-height: 1; }
+      .p-label { font-size: 14px; font-weight: 800; color: #1e293b; display: block; }
+      .p-time { font-size: 12px; color: #475569; display: block; line-height: 1; }
 
-      .row-class { background: #fffbeb !important; font-size: 10px; font-weight: 700; color: #92400e; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .row-sub { background: #f0fdf4 !important; font-size: 10px; font-weight: 700; color: #166534; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .row-sign { background: #faf5ff !important; font-size: 10px; font-weight: 700; color: #6b21a8; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .row-class { background: #fffbeb !important; font-size: 12px; font-weight: 700; color: #92400e; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .row-sub { background: #f0fdf4 !important; font-size: 12px; font-weight: 700; color: #166534; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .row-sign { background: #faf5ff !important; font-size: 12px; font-weight: 700; color: #6b21a8; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-      .val-free { color: #94a3b8; font-style: italic; font-size: 10px; }
-      .val-class { font-weight: 400; color: #1e3a5f; font-size: 12px; }
-      .val-sub { font-weight: 900; color: #166534; font-size: 12px; }
+      .val-free { color: #94a3b8; font-style: italic; font-size: 13px; }
+      .val-class { font-weight: 400; color: #1e3a5f; font-size: 15px; }
+      .val-sub { font-weight: 900; color: #166534; font-size: 15px; }
       .sign-space { display: block; height: 100%; }
 
-      .break-row td { background: #fef9c3 !important; text-align: center; font-weight: 800; font-size: 11px; color: #854d0e; padding: 1px !important; letter-spacing: 0.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .footer-row td { background: #f8fafc !important; font-weight: 700; font-size: 13px; color: #334155; padding: 4px 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .break-row td { background: #fef9c3 !important; text-align: center; font-weight: 800; font-size: 13px; color: #854d0e; padding: 1px !important; letter-spacing: 0.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .footer-row td { background: #f8fafc !important; font-weight: 700; font-size: 14px; color: #334155; padding: 4px 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     `;
 
     // Build one <div class="print-page"> per chunk
