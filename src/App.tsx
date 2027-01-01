@@ -8,6 +8,7 @@ import React, {
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import * as XLSX from "xlsx";
+import okieDokieLogo from "./okie-dokie-logo.png";
 import defaultSchoolLogo from "./GITA_NIKETAN_AWASIYA_VIDYALAYA-logo.png";
 import {
   isFirebaseConfigured,
@@ -1362,6 +1363,23 @@ export default function App() {
   // ══════════════════════════════════════════════════════════════════════════
   return (
     <div className="min-h-screen bg-slate-100" style={{ fontSize: "15px" }}>
+      {/* ── OKIE DOKIE BRAND BAR ── */}
+      <div className="bg-[#f96424] text-white">
+        <div className="max-w-screen-xl mx-auto px-6 py-2 flex items-center justify-between gap-x-4 gap-y-1 flex-wrap">
+          <img
+            src={okieDokieLogo}
+            alt="Okie Dokie - Campus Automation Partner"
+            className="h-11 w-auto brightness-0 invert"
+          />
+          <h1
+            style={{ fontSize: "19px", fontWeight: 800 }}
+            className="uppercase tracking-wide"
+          >
+            Teacher's Adjustment System
+          </h1>
+        </div>
+      </div>
+
       {/* ── SCHOOL HEADER ── */}
       <div className="bg-white border-b-4 border-slate-800 shadow-md">
         <div className="max-w-screen-xl mx-auto px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
@@ -1439,12 +1457,6 @@ export default function App() {
 
           {/* Right side */}
           <div className="text-right flex-shrink-0">
-            <div
-              style={{ fontSize: "18px", fontWeight: 800, color: "#1e293b" }}
-              className="uppercase tracking-wide"
-            >
-              Teacher's Adjustment System
-            </div>
             <div style={{ fontSize: "13px", color: "#64748b" }}>
               Academic Year 2026-27
             </div>
