@@ -925,29 +925,6 @@ export default function App() {
   };
 
   // ── Records handlers ───────────────────────────────────────────────────────
-  const handleDeleteRecord = async (id: string) => {
-    if (!confirm("⚠️ Do you want to delete this record?")) return;
-    try {
-      const res = await fetch(
-        `${API_BASE_URL}/api/adjustments?date=${encodeURIComponent(id)}`,
-        {
-          method: "DELETE",
-        },
-      );
-      const json = await res.json();
-      if (json.success) {
-        setRecords((prev) => prev.filter((r) => r.id !== id));
-        fetchRecordsFromDB();
-        alert("✅ Record deleted!");
-      } else {
-        alert("❌ Failed to delete record.");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("❌ Could not connect to database.");
-    }
-  };
-
   const handleLoadRecord = (record: AdjustmentRecord) => {
     if (
       !confirm(
@@ -2422,7 +2399,6 @@ export default function App() {
         {currentPage === "records" && (
           <RecordsPage
             records={records}
-            onDelete={handleDeleteRecord}
             onLoad={handleLoadRecord}
             onPrint={handlePrintRecord}
             onPrintAnalytics={handlePrintAnalyticReport}
@@ -2442,7 +2418,6 @@ export default function App() {
 // ── RECORDS PAGE COMPONENT (UPGRADED WITH DATE & LEADERBOARD) ─────────────────
 function RecordsPage({
   records,
-  onDelete,
   onLoad,
   onPrint,
   onPrintAnalytics,
@@ -2450,7 +2425,6 @@ function RecordsPage({
   teachers,
 }: {
   records: AdjustmentRecord[];
-  onDelete: (id: string) => void;
   onLoad: (record: AdjustmentRecord) => void;
   onPrint: (record: AdjustmentRecord) => void;
   onPrintAnalytics: (title: string, contentId: string) => void;
@@ -2859,12 +2833,6 @@ function RecordsPage({
                         className="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-600 transition"
                       >
                         🖨️ Print
-                      </button>
-                      <button
-                        onClick={() => onDelete(record.id || record.date)}
-                        className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-700 transition"
-                      >
-                        🗑️
                       </button>
                     </div>
                   </div>
