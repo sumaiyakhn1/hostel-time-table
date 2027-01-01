@@ -483,6 +483,32 @@ function getAvailableSubstitutes(
     });
 }
 
+/** Adjustments per teacher on `date` (from the live columns) and in the 7 days ending on it. */
+function countAdjustments(
+  columns: Column[],
+  records: AdjustmentRecord[],
+  date: string,
+) {
+  const counts: Record<string, { today: number; week: number }> = {};
+  const add = (cols: Column[], isToday: boolean) =>
+    cols.forEach((col) =>
+      col.substituteTeacher.forEach((sub) => {
+        const name = sub?.trim();
+        if (!name) return;
+        counts[name] ??= { today: 0, week: 0 };
+        counts[name].week++;
+        if (isToday) counts[name].today++;
+      }),
+    );
+  add(columns, true);
+  const end = parseINDateString(date)?.getTime() ?? NaN;
+  records.forEach((r) => {
+    const t = parseINDateString(r.date)?.getTime() ?? NaN;
+    if (t < end && t > end - 7 * 24 * 60 * 60 * 1000) add(r.columns, false);
+  });
+  return counts;
+}
+
 // ── BUILD PRINT HTML ──────────────────────────────────────────────────────────
 function buildPrintHTML(
   columns: Column[],
@@ -666,6 +692,15 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(LS_TIMINGS_KEY, JSON.stringify(timings));
   }, [timings]);
+
+  const adjustmentCounts = useMemo(
+    () => countAdjustments(columns, records, date),
+    [columns, records, date],
+  );
+  const adjustmentLabel = (name: string) => {
+    const { today, week } = adjustmentCounts[name.trim()] ?? { today: 0, week: 0 };
+    return `Adj: ${today} today, ${week} in 7 days`;
+  };
 
   // ── Fetch Records from Database ──────────────────────────────────────────
   const fetchRecordsFromDB = async () => {
@@ -2267,7 +2302,8 @@ export default function App() {
                                                 value={t.name}
                                               >
                                                 {t.name} ({t.freeBefore},
-                                                {t.freeAfter})
+                                                {t.freeAfter}) –{" "}
+                                                {adjustmentLabel(t.name)}
                                               </option>
                                             ))}
                                           </select>
@@ -2301,7 +2337,8 @@ export default function App() {
                                                   key={t.name}
                                                   value={t.name}
                                                 >
-                                                  {t.name} ({before},{after})
+                                                  {t.name} ({before},{after}) –{" "}
+                                                  {adjustmentLabel(t.name)}
                                                 </option>
                                               );
                                             })}
