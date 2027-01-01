@@ -34,7 +34,7 @@ const API_BASE_URL =
 
 const AUTO_SAVE_DELAY = 2000;
 const PERIOD_COUNT = 10; // Zero Period (0) + Periods 1..8 + Diary Period (9)
-const BREAK_AFTER_IDX = 5; // Lunch Break after 5th Period (index 5)
+const BREAK_AFTER_IDX = 6; // Lunch Break after 6th Period (index 6)
 const DAYS = [
   "Monday",
   "Tuesday",
@@ -51,12 +51,12 @@ const DEFAULT_TIMINGS: TimingData = {
     { label: "Period 3", start: "10:25", end: "11:05" },
     { label: "Period 4", start: "11:15", end: "11:55" },
     { label: "Period 5", start: "11:55", end: "12:35" },
-    { label: "Period 6", start: "01:10", end: "01:45" },
+    { label: "Period 6", start: "12:35", end: "01:10" },
     { label: "Period 7", start: "01:45", end: "02:20" },
     { label: "Period 8", start: "02:20", end: "02:55" },
     { label: "Diary Period", start: "02:55", end: "03:00" },
   ],
-  majorBreak: { start: "12:35", end: "01:10" },
+  majorBreak: { start: "01:10", end: "01:45" },
 };
 
 // ── localStorage KEYS ─────────────────────────────────────────────────────────
@@ -122,6 +122,16 @@ function loadTimings(): TimingData {
         parsed.periods.length === PERIOD_COUNT &&
         parsed.majorBreak
       ) {
+        // Browsers that saved the old default times (lunch before Period 6) get the two slots swapped
+        const p6 = parsed.periods[6];
+        const lunch = parsed.majorBreak;
+        if (
+          `${lunch.start}-${lunch.end},${p6.start}-${p6.end}` ===
+          "12:35-01:10,01:10-01:45"
+        ) {
+          parsed.majorBreak = { start: p6.start, end: p6.end };
+          parsed.periods[6] = { ...p6, start: lunch.start, end: lunch.end };
+        }
         return parsed;
       }
     }
@@ -1978,7 +1988,7 @@ export default function App() {
                     style={{ fontSize: "13px" }}
                     className="bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-full font-medium border border-yellow-200"
                   >
-                    Break = After 5th period
+                    Break = After 6th period
                   </span>
                   <span
                     style={{ fontSize: "13px" }}
