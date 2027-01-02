@@ -538,16 +538,16 @@ function buildPrintHTML(
 
   const theadHTML = `
     <tr>
-      <th colspan="3" rowspan="2" style="width:18%;text-align:center;vertical-align:middle;font-size:calc(14px * var(--k, 1));letter-spacing:0.5px;background:#e2e8f0!important;color:#1e293b!important;">Period / Time</th>
-      <th colspan="${totalCols}" style="text-align:center;font-size:calc(16px * var(--k, 1));letter-spacing:2px;font-weight:900;background:#e2e8f0!important;color:#1e293b!important;border-bottom:2px solid #cbd5e1!important;">TEACHERS ON LEAVE</th>
+      <th colspan="3" rowspan="2" style="width:18%;text-align:center;vertical-align:middle;font-size:14px;letter-spacing:0.5px;background:#e2e8f0!important;color:#1e293b!important;">Period / Time</th>
+      <th colspan="${totalCols}" style="text-align:center;font-size:16px;letter-spacing:2px;font-weight:900;background:#e2e8f0!important;color:#1e293b!important;border-bottom:2px solid #cbd5e1!important;">TEACHERS ON LEAVE</th>
     </tr>
     <tr>
       ${columns
       .map(
         (col) => `
         <th style="width:${teacherW}%;background:#e2e8f0!important;color:#1e293b!important;padding:3px 2px!important;border:1px solid #94a3b8!important;">
-          <div style="font-size:calc(15px * var(--k, 1));font-weight:800;color:#1e293b;line-height:1.1;">${col.selectedTeacher || "— Not Selected —"}</div>
-          <div style="font-size:calc(11px * var(--k, 1));font-weight:400;color:#475569;margin-top:1px;">${selectedDay}</div>
+          <div style="font-size:15px;font-weight:800;color:#1e293b;line-height:1.1;">${col.selectedTeacher || "— Not Selected —"}</div>
+          <div style="font-size:11px;font-weight:400;color:#475569;margin-top:1px;">${selectedDay}</div>
         </th>`,
       )
       .join("")}
@@ -1123,30 +1123,27 @@ export default function App() {
       thead th { background: #e2e8f0 !important; color: #1e293b !important; padding: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
       .period-cell { background: #e2e8f0 !important; color: #1e293b !important; text-align: center; vertical-align: middle; padding: 1px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .p-label { font-size: calc(14px * var(--k)); font-weight: 800; color: #1e293b; display: block; }
-      .p-time { font-size: calc(12px * var(--k)); font-weight: 700; color: #475569; display: block; line-height: 1; }
+      .p-label { font-size: 14px; font-weight: 800; color: #1e293b; display: block; }
+      .p-time { font-size: 12px; font-weight: 700; color: #475569; display: block; line-height: 1; }
 
-      .row-class { background: #fffbeb !important; font-size: calc(12px * var(--k)); font-weight: 700; color: #92400e; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .row-sub { background: #f0fdf4 !important; font-size: calc(12px * var(--k)); font-weight: 700; color: #166534; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .row-sign { background: #faf5ff !important; font-size: calc(12px * var(--k)); font-weight: 700; color: #6b21a8; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .row-class { background: #fffbeb !important; font-size: 12px; font-weight: 700; color: #92400e; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .row-sub { background: #f0fdf4 !important; font-size: 12px; font-weight: 700; color: #166534; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .row-sign { background: #faf5ff !important; font-size: 12px; font-weight: 700; color: #6b21a8; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-      .val-free { color: #1d4ed8; font-style: italic; font-size: calc(13px * var(--k)); }
-      .val-class { font-weight: 700; color: #000; font-size: calc(15px * var(--k)); }
-      .val-sub { font-weight: 900; color: #166534; font-size: calc(15px * var(--k)); }
+      .val-free { color: #1d4ed8; font-style: italic; font-size: 13px; }
+      .val-class { font-weight: 700; color: #000; font-size: 15px; }
+      .val-sub { font-weight: 900; color: #166534; font-size: 15px; }
       .sign-space { display: block; height: 100%; }
 
-      .break-row td { background: #fef9c3 !important; text-align: center; font-weight: 800; font-size: calc(13px * var(--k)); color: #854d0e; padding: 1px !important; letter-spacing: 0.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .footer-row td { background: #f8fafc !important; font-weight: 700; font-size: calc(14px * var(--k)); color: #334155; padding: 4px 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .break-row td { background: #fef9c3 !important; text-align: center; font-weight: 800; font-size: 13px; color: #854d0e; padding: 1px !important; letter-spacing: 0.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .footer-row td { background: #f8fafc !important; font-weight: 700; font-size: 14px; color: #334155; padding: 4px 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     `;
-
-    // Fewer teachers on a page leave room for larger text; 3 or 4 already fill the A4 page at 1
-    const FONT_SCALE: Record<number, number> = { 1: 1.4, 2: 1.1 };
 
     // Build one <div class="print-page"> per chunk
     const pages = chunks
       .map(
         (chunk) =>
-          `<div class="print-page" style="--k:${FONT_SCALE[chunk.length] ?? 1}">${buildPrintHTML(chunk, printDate, printDay, schoolInfo, PERIODS, timings.majorBreak, teachers)}</div>`,
+          `<div class="print-page">${buildPrintHTML(chunk, printDate, printDay, schoolInfo, PERIODS, timings.majorBreak, teachers)}</div>`,
       )
       .join("\n");
 
