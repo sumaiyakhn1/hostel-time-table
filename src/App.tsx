@@ -1131,7 +1131,7 @@ export default function App() {
       .row-sign { background: #faf5ff !important; font-size: calc(12px * var(--k)); font-weight: 700; color: #6b21a8; white-space: nowrap; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
       .val-free { color: #94a3b8; font-style: italic; font-size: calc(13px * var(--k)); }
-      .val-class { font-weight: 400; color: #1e3a5f; font-size: calc(15px * var(--k)); }
+      .val-class { font-weight: 700; color: #000; font-size: calc(15px * var(--k)); }
       .val-sub { font-weight: 900; color: #166534; font-size: calc(15px * var(--k)); }
       .sign-space { display: block; height: 100%; }
 
